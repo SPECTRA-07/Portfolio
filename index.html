@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>RITIKCRAFT — Ritik Singh | Portfolio</title>
+  <meta name="description"
+    content="Ritik Singh — Information Technology undergraduate at AIT Pune. Java, Spring Boot, Python, DSA, DBMS, and GenAI portfolio in a Minecraft & Enderman theme.">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = savedTheme ?? "light dark";
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Smooth 60fps World Canvas (clouds, stars, XP orbs, Enderman teleport particles, floating mobs) -->
+  <canvas id="world-canvas" aria-hidden="true"></canvas>
+
+  <!-- Foreground Villager Promenade Canvas (always visible above cards, non-blocking) -->
+  <canvas id="villager-canvas" aria-hidden="true"></canvas>
+
+  <!-- Smooth Cursor Follower & Pickaxe/Ender Reticle (compositor-driven) -->
+  <div id="cursor-follower" class="cursor-follower" aria-hidden="true">
+    <div class="cursor-reticle"></div>
+    <div class="cursor-sprite"></div>
+  </div>
+
+  <!-- Top Scroll Progress / Minecraft XP Bar -->
+  <div id="xp-progress" class="xp-progress" aria-hidden="true"></div>
+
+  <!-- Top HUD Header -->
+  <header class="hud-header">
+    <div class="hud-inner">
+      <!-- RITIKCRAFT Minecraft-style 3D Chiseled Logo -->
+      <a href="#spawn" class="ritikcraft-logo" aria-label="RITIKCRAFT Home">
+        <span class="logo-block-row" aria-hidden="true">
+          <span class="mc-letter">R</span><span class="mc-letter">I</span><span class="mc-letter">T</span><span
+            class="mc-letter">I</span><span class="mc-letter">K</span><span
+            class="mc-letter accent-letter">C</span><span class="mc-letter accent-letter">R</span><span
+            class="mc-letter accent-letter">A</span><span class="mc-letter accent-letter">F</span><span
+            class="mc-letter accent-letter">T</span>
+        </span>
+        <span class="logo-subline" aria-label="Backend Engineer">
+          <span class="visually-hidden">Backend Engineer</span>
+          <span class="sub-chars" aria-hidden="true">
+            <span>B</span><span>a</span><span>c</span><span>k</span><span>e</span><span>n</span><span>d</span><span class="sub-space">&nbsp;</span><span>E</span><span>n</span><span>g</span><span>i</span><span>n</span><span>e</span><span>e</span><span>r</span>
+          </span>
+        </span>
+      </a>
+
+      <nav class="hud-nav" aria-label="Primary sections">
+        <a href="#spawn" class="hud-link" data-section="spawn">Spawn</a>
+        <a href="#education" class="hud-link" data-section="education">Education</a>
+        <a href="#skills" class="hud-link" data-section="skills">Inventory</a>
+        <a href="#projects" class="hud-link" data-section="projects">Quests</a>
+        <a href="#experience" class="hud-link" data-section="experience">Guilds</a>
+        <a href="#achievements" class="hud-link" data-section="achievements">Trophies</a>
+        <a href="#contact" class="hud-link" data-section="contact">Contact</a>
+      </nav>
+
+      <div class="hud-actions">
+        <!-- Theme Toggle: Overworld (Day) / Enderman (Night) / System -->
+        <button id="theme-toggle" type="button" class="mc-btn mc-btn-theme"
+          aria-label="Toggle Overworld Day or Enderman Night theme"
+          title="Switch Overworld (Day) / Enderman (Night) Theme">
+          <span class="theme-icon theme-icon-day" aria-hidden="true">
+            <!-- Pixel Sun -->
+            <svg viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges">
+              <rect x="4" y="4" width="8" height="8" fill="#FFD93D" />
+              <rect x="6" y="1" width="4" height="2" fill="#FFB800" />
+              <rect x="6" y="13" width="4" height="2" fill="#FFB800" />
+              <rect x="1" y="6" width="2" height="4" fill="#FFB800" />
+              <rect x="13" y="6" width="2" height="4" fill="#FFB800" />
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon-night" aria-hidden="true">
+            <!-- Pixel Enderman Head -->
+            <svg viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges">
+              <rect x="1" y="1" width="14" height="14" fill="#121018" />
+              <rect x="2" y="7" width="4" height="2" fill="#E879F9" />
+              <rect x="3" y="7" width="2" height="2" fill="#F5D0FE" />
+              <rect x="10" y="7" width="4" height="2" fill="#E879F9" />
+              <rect x="11" y="7" width="2" height="2" fill="#F5D0FE" />
+            </svg>
+          </span>
+          <span class="theme-label-day">Overworld</span>
+          <span class="theme-label-night">Enderman</span>
+        </button>
+
+        <button id="open-contact-modal" type="button" class="mc-btn mc-btn-emerald" command="show-modal"
+          commandfor="contact-dialog">
+          Send Mail
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ==================== HERO / SPAWN SECTION ==================== -->
+    <section id="spawn" class="section hero-section" aria-labelledby="hero-name">
+      <div class="container hero-grid">
+        <div class="hero-card mc-panel mc-reveal">
+          <div class="biome-tag-row">
+            <span class="mc-badge badge-emerald">
+              <span class="status-dot" aria-hidden="true"></span>
+              Pune, Maharashtra
+            </span>
+            <span class="splash-text" id="splash-text" aria-hidden="true">9.33 CGPA!</span>
+          </div>
+
+          <h1 id="hero-name" class="hero-title">RITIK SINGH</h1>
+
+          <p class="hero-summary">
+            Information Technology undergraduate with strong foundations in Java, Spring Boot, Python, Data Structures
+            &amp; Algorithms, DBMS, and GenAI. Passionate about building scalable backend applications and AI-driven
+            solutions to solve real-world engineering challenges through clean and efficient software.
+          </p>
+
+          <div class="hero-contact-strip">
+            <a href="mailto:ritik98588@gmail.com" class="contact-chip">
+              <span class="chip-icon" aria-hidden="true">✉</span>
+              <span>ritik98588@gmail.com</span>
+            </a>
+            <a href="tel:+916307829109" class="contact-chip">
+              <span class="chip-icon" aria-hidden="true">☎</span>
+              <span>+91 6307829109</span>
+            </a>
+            <button type="button" class="contact-chip copy-btn" data-copy="ritik98588@gmail.com">
+              <span class="chip-icon" aria-hidden="true">⧉</span>
+              <span>Copy Email</span>
+            </button>
+          </div>
+
+          <div class="hero-cta-row">
+            <a href="https://github.com/SPECTRA-07" target="_blank" rel="noopener noreferrer"
+              class="mc-btn mc-btn-stone">
+              GitHub
+            </a>
+            <a href="https://www.linkedin.com/in/ritik-singh-902113289/" target="_blank" rel="noopener noreferrer"
+              class="mc-btn mc-btn-stone">
+              LinkedIn
+            </a>
+            <a href="https://codolio.com/profile/ritik_singh" target="_blank" rel="noopener noreferrer"
+              class="mc-btn mc-btn-stone">
+              Codolio
+            </a>
+            <a href="resume_ai.pdf" download="Ritik_Singh_Resume.pdf" class="mc-btn mc-btn-gold">
+              Download Resume
+            </a>
+            <button type="button" class="mc-btn mc-btn-emerald" command="show-modal" commandfor="contact-dialog">
+              Message Me
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Cursor-Tracking Minecraft Character Stage -->
+        <div class="character-stage mc-panel mc-reveal" id="character-stage">
+          <div class="stage-hud-top">
+            <span class="stage-tag">VILLAGER ROAM • CLICK ORES TO MINE</span>
+            <div class="stage-hud-btns">
+              <span class="mc-badge badge-diamond stage-clicks-badge">
+                Clicks: <strong id="character-clicks">0</strong>
+              </span>
+              <button type="button" id="character-action-btn" class="mc-mini-btn" title="Wave hand & greet">
+                Wave / Teleport
+              </button>
+            </div>
+          </div>
+
+          <div class="stage-scene" id="stage-scene">
+            <!-- Parallax Sky & Floating Voxel Islands -->
+            <div class="parallax-layer layer-back" data-depth="10">
+              <div class="pixel-cloud cloud-1"></div>
+              <div class="pixel-cloud cloud-2"></div>
+              <div class="ender-moon"></div>
+            </div>
+
+            <!-- Interactive Floating Bee + Thought Box & Random Mineable Ores -->
+            <div class="parallax-layer layer-mid" data-depth="24">
+              <div class="bee-anchor" id="bee-anchor">
+                <div class="bee-thought" id="bee-thought" role="status" aria-live="polite">
+                  Bzz! Looking for flowers... or diamonds!
+                </div>
+                <button type="button" class="floating-companion" id="floating-companion"
+                  aria-label="Tap Bee to fly around the screen!" title="Tap Bee to fly across the screen!">
+                  <!-- Happy Overworld Bee -->
+                  <svg class="companion-day" viewBox="0 0 16 16" width="42" height="42" shape-rendering="crispEdges">
+                    <rect x="4" y="2" width="4" height="3" fill="#E0F2FE" opacity="0.95" />
+                    <rect x="8" y="2" width="4" height="3" fill="#BAE6FD" opacity="0.95" />
+                    <rect x="3" y="5" width="10" height="7" fill="#FACC15" />
+                    <rect x="6" y="5" width="2" height="7" fill="#292524" />
+                    <rect x="10" y="5" width="2" height="7" fill="#292524" />
+                    <rect x="4" y="7" width="2" height="2" fill="#0F172A" />
+                    <rect x="3" y="4" width="1" height="1" fill="#292524" />
+                    <rect x="5" y="4" width="1" height="1" fill="#292524" />
+                  </svg>
+                  <!-- Scared Night-Mode Bee (Enderman Mode) -->
+                  <svg class="companion-night" viewBox="0 0 16 16" width="42" height="42" shape-rendering="crispEdges">
+                    <rect x="4" y="2" width="4" height="3" fill="#F5D0FE" opacity="0.85" />
+                    <rect x="8" y="2" width="4" height="3" fill="#E9D5FF" opacity="0.85" />
+                    <rect x="3" y="5" width="10" height="7" fill="#EAB308" />
+                    <rect x="6" y="5" width="2" height="7" fill="#18181B" />
+                    <rect x="10" y="5" width="2" height="7" fill="#18181B" />
+                    <rect x="3" y="7" width="3" height="3" fill="#FFFFFF" />
+                    <rect x="4" y="8" width="1" height="1" fill="#09090B" />
+                    <rect x="11" y="6" width="1" height="2" fill="#38BDF8" />
+                    <rect x="3" y="4" width="1" height="1" fill="#18181B" />
+                    <rect x="5" y="4" width="1" height="1" fill="#18181B" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Randomly Placed Mineable Minecraft Ores: Diamond, Gold, Iron, Emerald -->
+              <div class="ore-field" id="ore-field" role="group" aria-label="Mineable Minecraft ores">
+                <button type="button" class="ore-block ore-diamond" data-ore="diamond" aria-label="Mine Diamond Ore" title="Mine Diamond (+25 XP)">
+                  <span class="ore-label">Diamond</span>
+                </button>
+                <button type="button" class="ore-block ore-gold" data-ore="gold" aria-label="Mine Gold Ore" title="Mine Gold (+15 XP)">
+                  <span class="ore-label">Gold</span>
+                </button>
+                <button type="button" class="ore-block ore-iron" data-ore="iron" aria-label="Mine Iron Ore" title="Mine Iron (+10 XP)">
+                  <span class="ore-label">Iron</span>
+                </button>
+                <button type="button" class="ore-block ore-emerald" data-ore="emerald" aria-label="Mine Emerald Ore" title="Mine Emerald (+20 XP)">
+                  <span class="ore-label">Emerald</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Main Cursor-Reactive Minecraft Character (Overworld Hero / Enderman) -->
+            <div class="character-rig" id="character-rig" tabindex="0" role="button"
+              aria-label="Interactive Minecraft character — click to interact">
+              <div class="character-speech" id="character-speech" role="status" aria-live="polite" hidden>
+                Hi! Wassup
+              </div>
+              <!-- Day Mode: Max-Armored Overworld Explorer (Enchanted Helmet, Chestplate, Shield & Diamond Sword) -->
+              <div class="rig-overworld">
+                <div class="mc-head armored-head" id="day-head">
+                  <div class="diamond-helmet" aria-hidden="true">
+                    <div class="helmet-visor"></div>
+                    <div class="helmet-noseguard"></div>
+                  </div>
+                  <div class="head-face">
+                    <div class="eye eye-left">
+                      <div class="pupil"></div>
+                    </div>
+                    <div class="eye eye-right">
+                      <div class="pupil"></div>
+                    </div>
+                    <div class="nose"></div>
+                    <div class="smile"></div>
+                  </div>
+                </div>
+                <div class="mc-torso-row">
+                  <div class="mc-arm arm-left armored-arm" id="day-arm-l">
+                    <div class="pauldron"></div>
+                    <!-- Max Minecraft Banner Shield on Left Arm -->
+                    <svg class="held-shield" viewBox="0 0 16 20" width="38" height="46" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="1" y="1" width="14" height="18" fill="#475569" />
+                      <rect x="2" y="2" width="12" height="16" fill="#1E293B" />
+                      <rect x="3" y="3" width="10" height="14" fill="#0F766E" />
+                      <rect x="6" y="4" width="4" height="12" fill="#22D3EE" />
+                      <rect x="4" y="8" width="8" height="4" fill="#FACC15" />
+                      <rect x="7" y="9" width="2" height="2" fill="#FFFFFF" />
+                    </svg>
+                  </div>
+                  <div class="mc-torso armored-torso">
+                    <div class="chestplate-trim"></div>
+                    <div class="shirt-badge">RC</div>
+                  </div>
+                  <div class="mc-arm arm-right armored-arm" id="day-arm-r">
+                    <div class="pauldron"></div>
+                    <!-- Enchanted Diamond Sword held in Right Hand -->
+                    <svg class="held-item enchanted-weapon" viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges"
+                      aria-hidden="true">
+                      <rect x="11" y="1" width="4" height="2" fill="#67E8F9" />
+                      <rect x="10" y="2" width="4" height="3" fill="#22D3EE" />
+                      <rect x="8" y="4" width="4" height="3" fill="#22D3EE" />
+                      <rect x="6" y="6" width="4" height="3" fill="#06B6D4" />
+                      <rect x="5" y="9" width="2" height="2" fill="#A855F7" />
+                      <rect x="3" y="7" width="6" height="2" fill="#0E7490" />
+                      <rect x="4" y="10" width="2" height="2" fill="#78350F" />
+                      <rect x="2" y="12" width="2" height="2" fill="#78350F" />
+                      <rect x="1" y="13" width="2" height="2" fill="#FACC15" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="mc-legs">
+                  <div class="mc-leg armored-leg leg-left"><div class="boot-cap"></div></div>
+                  <div class="mc-leg armored-leg leg-right"><div class="boot-cap"></div></div>
+                </div>
+              </div>
+
+              <!-- Night Mode: Max-Armored Enderman (Netherite/Obsidian Helmet, Shield & Ender Blade) -->
+              <div class="rig-enderman">
+                <div class="ender-head armored-ender-head" id="night-head">
+                  <div class="ender-helmet" aria-hidden="true">
+                    <div class="ender-crown"></div>
+                  </div>
+                  <div class="ender-eye ender-eye-left">
+                    <div class="ender-pupil"></div>
+                  </div>
+                  <div class="ender-eye ender-eye-right">
+                    <div class="ender-pupil"></div>
+                  </div>
+                  <div class="ender-jaw"></div>
+                </div>
+                <div class="ender-torso-row">
+                  <div class="ender-arm ender-arm-left" id="night-arm-l">
+                    <!-- Max Ender Obsidian Shield -->
+                    <svg class="held-shield ender-shield" viewBox="0 0 16 20" width="36" height="44" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="1" y="1" width="14" height="18" fill="#3B0764" />
+                      <rect x="2" y="2" width="12" height="16" fill="#090510" />
+                      <rect x="4" y="4" width="8" height="12" fill="#1E1033" />
+                      <rect x="6" y="6" width="4" height="8" fill="#E879F9" />
+                      <rect x="7" y="8" width="2" height="4" fill="#FDF4FF" />
+                    </svg>
+                  </div>
+                  <div class="ender-torso armored-ender-torso">
+                    <div class="ender-core-glow"></div>
+                  </div>
+                  <div class="ender-arm ender-arm-right" id="night-arm-r">
+                    <!-- Enchanted Ender Sword -->
+                    <svg class="held-item ender-weapon" viewBox="0 0 16 16" width="42" height="42" shape-rendering="crispEdges" aria-hidden="true">
+                      <rect x="11" y="1" width="4" height="2" fill="#F5D0FE" />
+                      <rect x="10" y="2" width="4" height="3" fill="#E879F9" />
+                      <rect x="8" y="4" width="4" height="3" fill="#C084FC" />
+                      <rect x="6" y="6" width="4" height="3" fill="#9333EA" />
+                      <rect x="3" y="7" width="6" height="2" fill="#4C1D95" />
+                      <rect x="4" y="10" width="2" height="2" fill="#1E1B4B" />
+                      <rect x="2" y="12" width="2" height="2" fill="#1E1B4B" />
+                      <rect x="1" y="13" width="2" height="2" fill="#E879F9" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="ender-legs">
+                  <div class="ender-leg armored-ender-leg"></div>
+                  <div class="ender-leg armored-ender-leg"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Foreground Pixel Ground Blocks -->
+            <div class="stage-ground" aria-hidden="true"></div>
+          </div>
+
+          <div class="ore-bag-strip" aria-label="Mined ores inventory">
+            <span class="ore-count-pill"><i class="ore-dot dot-diamond" aria-hidden="true"></i> Diamond: <strong id="count-diamond">0</strong></span>
+            <span class="ore-count-pill"><i class="ore-dot dot-gold" aria-hidden="true"></i> Gold: <strong id="count-gold">0</strong></span>
+            <span class="ore-count-pill"><i class="ore-dot dot-iron" aria-hidden="true"></i> Iron: <strong id="count-iron">0</strong></span>
+            <span class="ore-count-pill"><i class="ore-dot dot-emerald" aria-hidden="true"></i> Emerald: <strong id="count-emerald">0</strong></span>
+          </div>
+
+          <div class="stage-stats-bar">
+            <div class="stat-pill">
+              <span class="stat-label">CGPA</span>
+              <span class="stat-val">9.33 / 10</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">DSA</span>
+              <span class="stat-val">500+</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">XP LEVEL</span>
+              <span class="stat-val" id="stage-xp-level">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EDUCATION SECTION ==================== -->
+    <section id="education" class="section" aria-labelledby="education-heading">
+      <div class="container">
+        <div class="section-header mc-reveal">
+          <span class="section-kicker">BIOME 01 // VILLAGE LEVELS</span>
+          <h2 id="education-heading" class="section-title">Education</h2>
+        </div>
+
+        <div class="village-levels" aria-label="Education progression from Matriculation to B.E.">
+          <!-- Top Village Level: Master Tier (B.E.) -->
+          <article class="mc-panel edu-card village-tier tier-3 mc-reveal">
+            <div class="tier-marker" aria-hidden="true">
+              <span class="tier-gem gem-diamond">◆</span>
+              <span class="tier-num">LVL 3</span>
+            </div>
+            <div class="tier-body">
+              <div class="card-top-row">
+                <span class="mc-badge badge-emerald">Level 3 • Top Tier (2023 - Present)</span>
+                <span class="mc-badge badge-gold">Cumulative CGPA (Till Sem VI): 9.33/10</span>
+              </div>
+              <h3 class="card-title">Bachelor of Engineering (B.E.), Information Technology</h3>
+              <p class="card-subtitle">Army Institute of Technology, Pune</p>
+            </div>
+          </article>
+
+          <div class="village-path" aria-hidden="true">▲</div>
+
+          <!-- Middle Village Level: Apprentice Tier (Intermediate) -->
+          <article class="mc-panel edu-card village-tier tier-2 mc-reveal">
+            <div class="tier-marker" aria-hidden="true">
+              <span class="tier-gem gem-gold">◆</span>
+              <span class="tier-num">LVL 2</span>
+            </div>
+            <div class="tier-body">
+              <div class="card-top-row">
+                <span class="mc-badge badge-stone">Level 2 (2021 - 2022)</span>
+                <span class="mc-badge badge-gold">Percentage: 91.4%</span>
+              </div>
+              <h3 class="card-title">Intermediate</h3>
+              <p class="card-subtitle">Army Public School, Gorakhpur</p>
+            </div>
+          </article>
+
+          <div class="village-path" aria-hidden="true">▲</div>
+
+          <!-- Base Village Level: Starting Tier (Matriculation) -->
+          <article class="mc-panel edu-card village-tier tier-1 mc-reveal">
+            <div class="tier-marker" aria-hidden="true">
+              <span class="tier-gem gem-iron">◆</span>
+              <span class="tier-num">LVL 1</span>
+            </div>
+            <div class="tier-body">
+              <div class="card-top-row">
+                <span class="mc-badge badge-stone">Level 1 • Start (2019 - 2020)</span>
+                <span class="mc-badge badge-gold">Percentage: 90.6%</span>
+              </div>
+              <h3 class="card-title">Matriculation</h3>
+              <p class="card-subtitle">Army Public School, Gorakhpur</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SKILLS / INVENTORY SECTION ==================== -->
+    <section id="skills" class="section" aria-labelledby="skills-heading">
+      <div class="container">
+        <div class="section-header mc-reveal">
+          <span class="section-kicker">BIOME 02 // CRAFTING INVENTORY</span>
+          <h2 id="skills-heading" class="section-title">Skills</h2>
+        </div>
+
+        <div class="skills-grid">
+          <article class="mc-panel skill-chest mc-reveal">
+            <h3 class="chest-title">Languages &amp; Databases</h3>
+            <ul class="slot-list">
+              <li class="inv-slot">C++ (Proficient)</li>
+              <li class="inv-slot">Python</li>
+              <li class="inv-slot">Java</li>
+              <li class="inv-slot">MySQL</li>
+            </ul>
+          </article>
+
+          <article class="mc-panel skill-chest mc-reveal">
+            <h3 class="chest-title">Frameworks &amp; Technologies</h3>
+            <ul class="slot-list">
+              <li class="inv-slot">Spring Boot</li>
+              <li class="inv-slot">Spring Security</li>
+              <li class="inv-slot">Hibernate/JPA</li>
+              <li class="inv-slot">RESTful APIs</li>
+              <li class="inv-slot">RAG</li>
+              <li class="inv-slot">FAISS</li>
+              <li class="inv-slot">Maven</li>
+            </ul>
+          </article>
+
+          <article class="mc-panel skill-chest mc-reveal">
+            <h3 class="chest-title">Tools</h3>
+            <ul class="slot-list">
+              <li class="inv-slot">GitHub</li>
+              <li class="inv-slot">VS Code</li>
+              <li class="inv-slot">Eclipse</li>
+              <li class="inv-slot">Streamlit</li>
+              <li class="inv-slot">Postman</li>
+              <li class="inv-slot">Figma</li>
+              <li class="inv-slot">Canva</li>
+            </ul>
+          </article>
+
+          <article class="mc-panel skill-chest mc-reveal">
+            <h3 class="chest-title">Core Concepts</h3>
+            <ul class="slot-list">
+              <li class="inv-slot">Data Structures and Algorithms</li>
+              <li class="inv-slot">OOP</li>
+              <li class="inv-slot">DBMS</li>
+              <li class="inv-slot">JWT Auth.</li>
+              <li class="inv-slot">RBAC</li>
+              <li class="inv-slot">LLMs</li>
+              <li class="inv-slot">Embeddings</li>
+            </ul>
+          </article>
+
+          <article class="mc-panel skill-chest skill-chest-wide mc-reveal">
+            <h3 class="chest-title">Soft Skills</h3>
+            <ul class="slot-list">
+              <li class="inv-slot">Leadership</li>
+              <li class="inv-slot">Communication</li>
+              <li class="inv-slot">Team Collaboration</li>
+              <li class="inv-slot">Versatility</li>
+              <li class="inv-slot">Problem-Solving</li>
+              <li class="inv-slot">Decision-Making</li>
+              <li class="inv-slot">Structured approach</li>
+              <li class="inv-slot">Flexibility</li>
+              <li class="inv-slot">Creativity</li>
+              <li class="inv-slot">Adaptability</li>
+              <li class="inv-slot">Critical Thinking</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROJECTS / QUESTS SECTION ==================== -->
+    <section id="projects" class="section" aria-labelledby="projects-heading">
+      <div class="container">
+        <div class="section-header mc-reveal">
+          <span class="section-kicker">BIOME 03 // CRAFTED BUILDS</span>
+          <h2 id="projects-heading" class="section-title">Projects</h2>
+        </div>
+
+        <div class="projects-grid">
+          <article class="mc-panel project-card mc-reveal">
+            <div class="project-header">
+              <div>
+                <span class="mc-badge badge-emerald">AI &amp; RAG Platform</span>
+                <h3 class="card-title">CodeSense — GitHub Repository Codebase Intelligence and Q&amp;A</h3>
+              </div>
+              <a href="https://github.com/SPECTRA-07/Code-Sense" target="_blank" rel="noopener noreferrer"
+                class="mc-btn mc-btn-gold">
+                Project ↗
+              </a>
+            </div>
+            <ul class="bullet-list">
+              <li>Built an AI-powered codebase analysis platform for GitHub repository summarization and
+                natural-language codebase Q&amp;A.</li>
+              <li>Implemented RAG using GitPython, code chunking, all-MiniLM-L6-v2 embeddings, and FAISS for semantic
+                code retrieval.</li>
+              <li>Developed an agentic Q&amp;A workflow using LangChain ReAct, Qwen2.5-Coder-7B-Instruct, code search,
+                and conversational memory.</li>
+            </ul>
+            <div class="tag-row">
+              <span class="tech-tag">GitPython</span>
+              <span class="tech-tag">all-MiniLM-L6-v2</span>
+              <span class="tech-tag">FAISS</span>
+              <span class="tech-tag">LangChain ReAct</span>
+              <span class="tech-tag">Qwen2.5-Coder-7B-Instruct</span>
+            </div>
+          </article>
+
+          <article class="mc-panel project-card mc-reveal">
+            <div class="project-header">
+              <div>
+                <span class="mc-badge badge-diamond">Backend &amp; Security</span>
+                <h3 class="card-title">ForensiVault – Digital Evidence Management Platform</h3>
+              </div>
+              <a href="https://forensi-vault-digital-evidence-mana.vercel.app/dashboard" target="_blank"
+                rel="noopener noreferrer" class="mc-btn mc-btn-gold">
+                Project ↗
+              </a>
+            </div>
+            <ul class="bullet-list">
+              <li>Solved a Real-world digital forensics problem by building a secure platform for managing, tracking,
+                and preserving digital evidence with complete chain-of-custody.</li>
+              <li>Developed 40+ REST APIs with JWT Authentication, Role-Based Access Control (RBAC), secure file
+                handling, audit logging, and QR code-based evidence identification.</li>
+              <li>Designed a normalized Postgres database using Hibernate/JPA and documented APIs with Swagger/OpenAPI,
+                following clean layered architecture and RESTful design principles.</li>
+            </ul>
+            <div class="tag-row">
+              <span class="tech-tag">40+ REST APIs</span>
+              <span class="tech-tag">JWT Auth</span>
+              <span class="tech-tag">RBAC</span>
+              <span class="tech-tag">Postgres</span>
+              <span class="tech-tag">Hibernate/JPA</span>
+              <span class="tech-tag">Swagger/OpenAPI</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== POSITION OF RESPONSIBILITY SECTION ==================== -->
+    <section id="experience" class="section" aria-labelledby="experience-heading">
+      <div class="container">
+        <div class="section-header mc-reveal">
+          <span class="section-kicker">BIOME 04 // GUILD LEADERSHIP</span>
+          <h2 id="experience-heading" class="section-title">Position of Responsibility</h2>
+        </div>
+
+        <div class="por-grid">
+          <article class="mc-panel por-card mc-reveal">
+            <div class="card-top-row">
+              <span class="mc-badge badge-emerald">July 2025 - June 2026</span>
+              <span class="mc-badge badge-stone">AIT, Pune</span>
+            </div>
+            <h3 class="card-title">Secretary</h3>
+            <p class="card-subtitle">Radio Raaga</p>
+            <ul class="bullet-list">
+              <li>Organized 5+ flagship events achieving 1,500+ registrations city-wide through strategic content
+                development, branding, and PR efforts to maximize visibility and engagement.</li>
+              <li>Led a 70-member organization, aligning cross-functional teams around centralized PR and storytelling
+                strategies to increase overall social engagement by 40%.</li>
+            </ul>
+          </article>
+
+          <article class="mc-panel por-card mc-reveal">
+            <div class="card-top-row">
+              <span class="mc-badge badge-stone">Jan 2024 - Jun 2024</span>
+              <span class="mc-badge badge-stone">AIT, Pune</span>
+            </div>
+            <h3 class="card-title">Beta Tester</h3>
+            <p class="card-subtitle">Hush App</p>
+            <ul class="bullet-list">
+              <li>Detected 50+ UI/UX bugs and enhancing user satisfaction.</li>
+              <li>Suggested 10+ design tweaks, boosting app stability and contributing to 2,000+ organic downloads.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACHIEVEMENTS & CERTIFICATES SECTION ==================== -->
+    <section id="achievements" class="section" aria-labelledby="achievements-heading">
+      <div class="container">
+        <div class="section-header mc-reveal">
+          <span class="section-kicker">BIOME 05 // ADVANCEMENTS &amp; CERTIFICATES</span>
+          <h2 id="achievements-heading" class="section-title">Achievements</h2>
+        </div>
+
+        <div class="achievements-grid">
+          <article class="mc-panel trophy-card mc-reveal">
+            <div class="trophy-top">
+              <span class="advancement-icon" aria-hidden="true">★</span>
+              <a href="https://drive.google.com/file/d/1FVpUerrV_J3PsUaxsqX_g88AnpF6KBlt/view?usp=sharing"
+                target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn-gold">
+                Certificate ↗
+              </a>
+            </div>
+            <h3 class="card-title">PMSS Scholarship</h3>
+            <p class="trophy-desc">
+              Awarded the prestigious PMSS Scholarship for academic excellence, recognizing top-performing students.
+              (Top 3000 selected nationwide from 85,000+ applicants)
+            </p>
+          </article>
+
+          <article class="mc-panel trophy-card mc-reveal">
+            <div class="trophy-top">
+              <span class="advancement-icon" aria-hidden="true">⚔</span>
+              <a href="https://drive.google.com/file/d/1yZ60Jp9_xIeix9lAtWd7IzUwNPH6b57I/view?usp=sharing"
+                target="_blank" rel="noopener noreferrer" class="mc-btn mc-btn-gold">
+                Certificate ↗
+              </a>
+            </div>
+            <h3 class="card-title">DSA with C++ Certificate</h3>
+            <p class="trophy-desc">
+              Mastered DSA through advanced C++ course, completing 500+ Code Studio challenges focused on optimizing
+              algorithmic efficiency.
+            </p>
+          </article>
+
+          <article class="mc-panel trophy-card mc-reveal">
+            <div class="trophy-top">
+              <span class="advancement-icon" aria-hidden="true">📜</span>
+              <span class="mc-badge badge-stone">College Host</span>
+            </div>
+            <h3 class="card-title">IEEE International Conference</h3>
+            <p class="trophy-desc">
+              Created and designed the official brochure for the IEEE International Conference hosted by the college,
+              ensuring professional layout and branding consistency.
+            </p>
+          </article>
+
+          <article class="mc-panel trophy-card mc-reveal">
+            <div class="trophy-top">
+              <span class="advancement-icon" aria-hidden="true">🤖</span>
+              <a href="https://drive.google.com/file/d/1v7v2hzgK6X8anwYdUN8PjI8TWhHyJrmo/view" target="_blank"
+                rel="noopener noreferrer" class="mc-btn mc-btn-gold">
+                Certificate ↗
+              </a>
+            </div>
+            <h3 class="card-title">Workshop AI-ML</h3>
+            <p class="trophy-desc">
+              Workshop AI-ML e-Certificate.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CONTACT / BOOK & QUILL SECTION ==================== -->
+    <section id="contact" class="section" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="section-header mc-reveal">
+          <span class="section-kicker">BIOME 06 // BOOK &amp; QUILL</span>
+          <h2 id="contact-heading" class="section-title">Send a Message or Mail</h2>
+        </div>
+
+        <div class="contact-grid">
+          <div class="mc-panel contact-info-panel mc-reveal">
+            <h3 class="card-title">Direct Channels</h3>
+            <p class="contact-lead">
+              Reach out directly via email, phone, or send a message using the Book &amp; Quill form.
+            </p>
+
+            <div class="direct-links-list">
+              <a href="mailto:ritik98588@gmail.com" class="direct-link-row">
+                <span class="dl-label">Email</span>
+                <span class="dl-val">ritik98588@gmail.com</span>
+              </a>
+              <a href="tel:+916307829109" class="direct-link-row">
+                <span class="dl-label">Phone</span>
+                <span class="dl-val">+91 6307829109</span>
+              </a>
+              <a href="https://www.linkedin.com/in/ritik-singh-902113289/" target="_blank" rel="noopener noreferrer"
+                class="direct-link-row">
+                <span class="dl-label">LinkedIn</span>
+                <span class="dl-val">ritik-singh-902113289 ↗</span>
+              </a>
+              <a href="https://github.com/SPECTRA-07" target="_blank" rel="noopener noreferrer" class="direct-link-row">
+                <span class="dl-label">GitHub</span>
+                <span class="dl-val">SPECTRA-07 ↗</span>
+              </a>
+              <a href="https://codolio.com/profile/ritik_singh" target="_blank" rel="noopener noreferrer"
+                class="direct-link-row">
+                <span class="dl-label">Codolio</span>
+                <span class="dl-val">ritik_singh ↗</span>
+              </a>
+            </div>
+
+            <div class="quick-mail-actions">
+              <a href="mailto:ritik98588@gmail.com?subject=Portfolio%20Inquiry%20-%20Ritik%20Singh"
+                class="mc-btn mc-btn-gold">
+                Open Mail App
+              </a>
+              <button type="button" class="mc-btn mc-btn-stone copy-btn" data-copy="ritik98588@gmail.com">
+                Copy Email Address
+              </button>
+            </div>
+          </div>
+
+          <form id="contact-form" class="mc-panel contact-form" aria-labelledby="contact-form-title" novalidate>
+            <h3 id="contact-form-title" class="card-title">Write Message</h3>
+
+            <div class="form-field">
+              <label for="sender-name">Your Name <span aria-hidden="true">*</span></label>
+              <input type="text" id="sender-name" name="name" required minlength="2" autocomplete="name"
+                enterkeyhint="next" data-error="sender-name-error">
+              <div id="sender-name-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Please enter your name (at least 2 characters).
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="sender-email">Your Email <span aria-hidden="true">*</span></label>
+              <span id="sender-email-hint" class="field-hint">Format: you@example.com</span>
+              <input type="email" id="sender-email" name="email" required autocomplete="email" autocorrect="off"
+                autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-describedby="sender-email-hint"
+                data-error="sender-email-error">
+              <div id="sender-email-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Enter an email address in the format you@example.com.
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="sender-subject">Subject <span aria-hidden="true">*</span></label>
+              <input type="text" id="sender-subject" name="subject" required minlength="3" enterkeyhint="next"
+                data-error="sender-subject-error">
+              <div id="sender-subject-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Please enter a brief subject.
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="sender-message">Message <span aria-hidden="true">*</span></label>
+              <textarea id="sender-message" name="message" rows="4" required minlength="10" enterkeyhint="done"
+                data-error="sender-message-error"></textarea>
+              <div id="sender-message-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Please enter a message of at least 10 characters.
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="mc-btn mc-btn-emerald" id="submit-message-btn">
+                Send Message
+              </button>
+              <button type="button" class="mc-btn mc-btn-stone" id="send-via-mail-btn">
+                Compose in Email App
+              </button>
+            </div>
+
+            <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minecraft Hotbar Quick-Jump Dock -->
+  <nav class="mc-hotbar" aria-label="Hotbar quick navigation">
+    <a href="#spawn" class="hotbar-slot is-active" data-section="spawn" title="1: Spawn">
+      <span class="slot-num">1</span>
+      <span class="slot-label">Spawn</span>
+    </a>
+    <a href="#education" class="hotbar-slot" data-section="education" title="2: Education">
+      <span class="slot-num">2</span>
+      <span class="slot-label">Edu</span>
+    </a>
+    <a href="#skills" class="hotbar-slot" data-section="skills" title="3: Skills">
+      <span class="slot-num">3</span>
+      <span class="slot-label">Skills</span>
+    </a>
+    <a href="#projects" class="hotbar-slot" data-section="projects" title="4: Projects">
+      <span class="slot-num">4</span>
+      <span class="slot-label">Builds</span>
+    </a>
+    <a href="#experience" class="hotbar-slot" data-section="experience" title="5: Responsibility">
+      <span class="slot-num">5</span>
+      <span class="slot-label">Guilds</span>
+    </a>
+    <a href="#achievements" class="hotbar-slot" data-section="achievements" title="6: Achievements">
+      <span class="slot-num">6</span>
+      <span class="slot-label">Trophy</span>
+    </a>
+    <a href="#contact" class="hotbar-slot" data-section="contact" title="7: Contact">
+      <span class="slot-num">7</span>
+      <span class="slot-label">Mail</span>
+    </a>
+  </nav>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>RITIKCRAFT • Ritik Singh • Pune, Maharashtra</p>
+      <p>Overworld (Day) &amp; Enderman (Night) Themes</p>
+    </div>
+  </footer>
+
+  <!-- Quick Contact Modal Dialog (native <dialog closedby="any"> with light-dismiss fallback) -->
+  <dialog id="contact-dialog" class="mc-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-box mc-panel">
+      <div class="dialog-header">
+        <h1 id="dialog-title" class="dialog-title">Quick Mail — Ritik Singh</h1>
+        <form method="dialog">
+          <button type="submit" class="mc-btn mc-btn-stone dialog-close-btn"
+            aria-label="Close quick mail dialog">✕</button>
+        </form>
+      </div>
+
+      <form id="modal-contact-form" class="contact-form modal-form" novalidate>
+        <div class="form-field">
+          <label for="modal-name">Your Name <span aria-hidden="true">*</span></label>
+          <input type="text" id="modal-name" name="name" required minlength="2" autocomplete="name" autofocus
+            data-error="modal-name-error">
+          <div id="modal-name-error" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Please enter your name (at least 2 characters).
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="modal-email">Your Email <span aria-hidden="true">*</span></label>
+          <span id="modal-email-hint" class="field-hint">Format: you@example.com</span>
+          <input type="email" id="modal-email" name="email" required autocomplete="email" autocorrect="off"
+            autocapitalize="none" spellcheck="false" aria-describedby="modal-email-hint" data-error="modal-email-error">
+          <div id="modal-email-error" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Enter an email address in the format you@example.com.
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="modal-message">Message <span aria-hidden="true">*</span></label>
+          <textarea id="modal-message" name="message" rows="4" required minlength="10"
+            data-error="modal-message-error"></textarea>
+          <div id="modal-message-error" class="error-msg">
+            <span role="img" aria-label="Error">!</span> Please enter a message of at least 10 characters.
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="mc-btn mc-btn-emerald">Send Message</button>
+          <a href="mailto:ritik98588@gmail.com?subject=Hello%20Ritik" class="mc-btn mc-btn-gold">Open Mail App</a>
+        </div>
+        <div id="modal-form-status" class="form-status" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Angry Black Bee Family Swarm Easter Egg Overlay (>10 Bee Clicks) -->
+  <div id="bee-swarm-overlay" class="bee-swarm-overlay" role="alertdialog" aria-modal="true" aria-labelledby="bee-swarm-line" hidden>
+    <div class="swarm-stage">
+      <div class="swarm-speech" id="bee-swarm-line">
+        STOP DISTURBING MY LITTLE BEE OR WE WILL STING YOUR CODE!!
+      </div>
+      <div class="swarm-bees" aria-hidden="true">
+        <!-- Bigger Black Bee Family Member (Left) -->
+        <svg class="boss-bee boss-family-left" viewBox="0 0 16 16" width="168" height="168" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="4" height="3" fill="#CBD5E1" opacity="0.85" />
+          <rect x="9" y="1" width="4" height="3" fill="#94A3B8" opacity="0.85" />
+          <rect x="2" y="4" width="12" height="9" fill="#09090B" />
+          <rect x="5" y="4" width="2" height="9" fill="#27272A" />
+          <rect x="9" y="4" width="2" height="9" fill="#27272A" />
+          <rect x="12" y="4" width="2" height="9" fill="#FACC15" />
+          <rect x="3" y="7" width="3" height="2" fill="#EF4444" />
+          <rect x="3" y="6" width="3" height="1" fill="#991B1B" />
+          <rect x="2" y="3" width="1" height="1" fill="#FACC15" />
+          <rect x="4" y="3" width="1" height="1" fill="#FACC15" />
+        </svg>
+
+        <!-- Center Big Black Bee -->
+        <svg class="boss-bee boss-center" viewBox="0 0 16 16" width="128" height="128" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="4" height="3" fill="#CBD5E1" opacity="0.9" />
+          <rect x="9" y="1" width="4" height="3" fill="#94A3B8" opacity="0.9" />
+          <rect x="2" y="4" width="12" height="9" fill="#111115" />
+          <rect x="6" y="4" width="2" height="9" fill="#3F3F46" />
+          <rect x="10" y="4" width="2" height="9" fill="#FACC15" />
+          <rect x="3" y="7" width="3" height="2" fill="#EF4444" />
+          <rect x="3" y="6" width="3" height="1" fill="#7F1D1D" />
+          <rect x="2" y="3" width="1" height="1" fill="#E4E4E7" />
+          <rect x="4" y="3" width="1" height="1" fill="#E4E4E7" />
+        </svg>
+
+        <!-- Biggest Black Bee Family Boss (Right) -->
+        <svg class="boss-bee boss-family-right" viewBox="0 0 16 16" width="192" height="192" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="4" height="3" fill="#CBD5E1" opacity="0.85" />
+          <rect x="9" y="1" width="4" height="3" fill="#94A3B8" opacity="0.85" />
+          <rect x="2" y="4" width="12" height="9" fill="#050507" />
+          <rect x="5" y="4" width="2" height="9" fill="#1F1F26" />
+          <rect x="9" y="4" width="2" height="9" fill="#1F1F26" />
+          <rect x="12" y="4" width="2" height="9" fill="#EAB308" />
+          <rect x="3" y="7" width="3" height="2" fill="#DC2626" />
+          <rect x="3" y="6" width="3" height="1" fill="#7F1D1D" />
+          <rect x="2" y="3" width="1" height="1" fill="#FACC15" />
+          <rect x="4" y="3" width="1" height="1" fill="#FACC15" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
